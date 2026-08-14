@@ -6,7 +6,9 @@
 
 **Enum + associated values + CaseIterable = FullyIterable ✨**
 
-Swift’s `CaseIterable` only works when every case is a bare name. A single associated value takes the whole enum off the table. `@FullyIterable` restores an iterable API without reflection, without runtime tricks, and without asking you to maintain a handwritten list.
+`CaseIterable` does not synthesize once a case carries a payload. `@FullyIterable` restores that surface: a typed `allCases(...)` factory for every associated-value enum, and a `CaseIterable` witness when representative values are available.
+
+Use it for SwiftUI previews, snapshot tests, and `ForEach` over every case, without a handwritten array that drifts from the type.
 
 ```swift
 import FullyIterable
@@ -24,28 +26,15 @@ ScreenState.allCases(
 )
 ```
 
-## Requirements
+`ScreenState.allCases` is the `CaseIterable` property. `ScreenState.allCases(content:)` is the factory. They share a name on purpose and do not collide.
 
-- **Swift 5.10+** toolchain (macros). Apps on 5.10, 6.0, and 6.2+ all resolve and compile this package.
-- **Platforms:** iOS 13+, macOS 10.15+, tvOS 13+, watchOS 6+, Mac Catalyst 13+
+## Install 📦
 
-| Client compiler | What you get |
-| --- | --- |
-| **Swift 5.10 ..< 6.0** | Full API. `CaseIterable` is a normal extension. `@MainActor` enums get `@MainActor extension Foo: CaseIterable`. |
-| **Swift 6.0 ..< 6.2** | Same API and the same `@MainActor` extension shape as 5.10. Swift 6 isolation checking applies to *your* code, not to extra package diagnostics. |
-| **Swift 6.2+** | Same API. `@MainActor` enums get an isolated conformance: `extension Foo: @MainActor CaseIterable`. |
+Xcode: **File → Add Package Dependencies...** and paste
 
-The public API does not change across these versions. The macro picks the `CaseIterable` spelling that the **app’s** compiler accepts, so 5.10 projects are not forced onto 6.2 syntax and 6.2+ projects are not left with a `CaseIterable` isolation error.
+`https://github.com/EyalKatz24/swift-fully-iterable.git`
 
-Generated members otherwise use Swift 5.9 syntax (`package` access, `allCases` / `allCases(...)`).
-
-## Install
-
-1. **File → Add Package Dependencies...**
-2. Paste `https://github.com/EyalKatz24/swift-fully-iterable.git`
-3. Add **FullyIterable** to your target
-
-Or in `Package.swift`:
+Add **FullyIterable** to the target.
 
 ```swift
 dependencies: [
@@ -57,13 +46,15 @@ dependencies: [
 .product(name: "FullyIterable", package: "swift-fully-iterable")
 ```
 
-### Using with AI coding assistants
+Swift 5.10+ toolchain. iOS 13+, macOS 10.15+, tvOS 13+, watchOS 6+, Mac Catalyst 13+.
 
-Copy [`AGENTS.md`](AGENTS.md) into your app’s agent rules so assistants do not invent `allCases` for custom associated types or suggest mutable `FullyIterableValue` witnesses.
+Copy [`AGENTS.md`](AGENTS.md) into app agent rules if you use coding assistants, so they do not invent `allCases` for custom associated types.
 
-## 1. Normal `CaseIterable` enums
+Already listing every case by hand? See [Migrating handwritten `allCases`](#migrating-handwritten-allcases).
 
-If the enum has no associated values, `@FullyIterable` adds a normal `CaseIterable` conformance and stops there. The compiler synthesizes `allCases` exactly as if you had written it yourself.
+## Payload-free enums
+
+The macro adds `CaseIterable` and stops. The compiler synthesizes `allCases`.
 
 ```swift
 @FullyIterable
@@ -74,11 +65,9 @@ enum Tab {
 Tab.allCases // [.home, .profile, .settings]
 ```
 
-No extra members are generated.
+## Associated-value enums
 
-## 2. Associated-value enums
-
-If any case has a parameter clause, the macro always generates an explicit factory. Parameters are every associated value needed to construct one instance of every case, in source order.
+Every payload enum gets `static func allCases(...)`. Parameters are every associated value needed to build one instance of every case, in source order.
 
 ```swift
 @FullyIterable
@@ -99,23 +88,19 @@ ScreenDestination.allCases(
 )
 ```
 
-## 3. Explicit `allCases(...)`
+Case labels stay on the construction site. Function parameter names follow the [naming algorithm](#naming) so collisions stay stable. Adding a case at the end never renames earlier parameters.
 
-The generated function is always available, even when representative values are not. Pass real values for previews, tests, or production snapshots.
-
-Parameters whose types are treated as `FullyIterableValue` (stdlib defaults, collections, optionals, or custom types with `representativeCases: .enabled`) get `= .allCasesDefaultValue`. Custom classes, existentials, recursive `Self`, and generic parameters (including those captured from an enclosing type) stay required so the expansion type-checks. You can override only the arguments you care about:
+Representable parameters get `= .allCasesDefaultValue`, so you can override only what matters:
 
 ```swift
 ScreenState.allCases(content: previewContent)
 ```
 
-That does not collide with the `allCases` property. `ScreenState.allCases` is the `CaseIterable` witness; `ScreenState.allCases(content:)` is the factory. Generic associated values stay required so `Box<Unconforming>.allCases(value:)` still type-checks. Pass `representativeCases: .disabled` if you want every argument required.
+Custom classes, existentials, recursive `Self`, and generic parameters stay required. That keeps `Box<Unconforming>.allCases(value:)` valid. Pass `representativeCases: .disabled` if every argument should be required.
 
-Labels on the enum cases are preserved at the construction site. The *function* parameter names follow the [naming algorithm](#naming-algorithm) so collisions stay readable and stable.
+## Parameterless `allCases` ✨
 
-## 4. Automatic representative values
-
-When every associated-value type can supply a value — either a `FullyIterableValue` this package can see syntactically, or a value the macro can synthesize — you also get parameterless `allCases`:
+When every associated type is syntactically representable (stdlib defaults this package ships, collections, optionals, tuples, closures, metatypes, `Void`, or a generic parameter), you also get the `CaseIterable` property:
 
 ```swift
 @FullyIterable
@@ -129,9 +114,11 @@ NetworkState.allCases
 // [.idle, .loading(progress: 0), .failed(message: "")]
 ```
 
-The explicit function remains available so you can override any value.
+The factory is still there when you need a real fixture.
 
-## 5. Custom `FullyIterableValue` conformances
+## Custom types 🧩
+
+Macros expand from syntax. They cannot ask the type checker whether `UserProfile` conforms to `FullyIterableValue`. After you add the conformance, opt in:
 
 ```swift
 struct Content: FullyIterableValue {
@@ -150,17 +137,11 @@ enum ScreenState {
 }
 ```
 
-`allCasesDefaultValue` is the only witness. Override it on types that would crash or do real work when `allCases` is read in tests or SwiftUI previews.
+`allCasesDefaultValue` is the only witness. Override it on types that would crash or do real work (network clients, file handles, force-unwrapped URLs).
 
-Macros cannot see conformances of arbitrary types. After you add `FullyIterableValue` to a custom type, pass `representativeCases: .enabled` so parameterless `allCases` is generated. See [limitations](#limitations-and-design-decisions).
-
-Without that conformance, the associated value stays required. Representable parameters still get defaults:
+Without the conformance, that associated value stays required. Representable siblings still get defaults:
 
 ```swift
-struct UserProfile {
-    var name: String
-}
-
 @FullyIterable
 enum Destination {
     case home
@@ -172,17 +153,86 @@ Destination.allCases(profile: UserProfile(name: "Ada"))
 // [.home, .profile(UserProfile(name: "Ada")), .article(id: "")]
 ```
 
-## 6. Standard-library defaults
+`String`, `Bool`, the standard integer and floating-point types, `Character`, and the usual Foundation stand-ins already conform. Collections and optionals conform unconditionally (`[]`, `[:]`, `nil`) even when the element type does not.
 
-`String`, `Bool`, every standard integer and floating-point type, `Character`, and other safe standard-library types already conform. Common enums work immediately.
+You cannot replace this package's `String` or `Int` conformance in another module. That is the orphan rule. Pass the value you want to `allCases(...)`.
 
-Collections and optionals conform without requiring their element type to conform: the default is `[]`, `[:]`, or `nil`.
+### Policy
 
-You **cannot** replace this package’s conformance for `String` or `Int` in another module. That is a Swift orphan-rule limitation, not a missing feature. Customize those values by passing them to `allCases(...)`.
+| `representativeCases` | `allCases` property |
+| --- | --- |
+| `.automatic` (default) | Only when every associated type is syntactically representable |
+| `.enabled` | Always, using `FullyIterableValue` witnesses. The enum fails to type-check if a type does not conform. |
+| `.disabled` | Never. Factory only. |
 
-## 7. Tests and SwiftUI previews
+## Migrating handwritten `allCases` ♻️
 
-Tests and previews use the same APIs as everything else: `allCases` when representative values are enough, or `allCases(...)` when you have fixtures.
+If the enum already has a homemade `CaseIterable` / `allCases` array, you do not keep both. Attach the macro, then **delete** the handwritten list. Leaving it makes the macro warn and skip generation.
+
+**Before**
+
+```swift
+enum ScreenState: CaseIterable {
+    case loading
+    case content(Content)
+    case failure(message: String)
+
+    static var allCases: [ScreenState] {
+        [
+            .loading,
+            .content(.placeholder),
+            .failure(message: "")
+        ]
+    }
+}
+```
+
+**After**
+
+```swift
+import FullyIterable
+
+extension Content: FullyIterableValue {
+    static var allCasesDefaultValue: Content { .placeholder }
+}
+
+@FullyIterable(representativeCases: .enabled)
+enum ScreenState {
+    case loading
+    case content(Content)
+    case failure(message: String)
+}
+```
+
+`ScreenState.allCases` still works. Dummy values from the old array become `allCasesDefaultValue` (or an argument to `allCases(...)` when you have a real fixture).
+
+Do this yourself in a few minutes, or have an assistant do the repo:
+
+1. Add FullyIterable and `import FullyIterable`.
+2. Put `@FullyIterable` on each associated-value enum that was listing cases by hand.
+3. Remove the handwritten `allCases` / `CaseIterable` / `static let all` helper.
+4. Conform your payload types to `FullyIterableValue` when you still want parameterless `allCases`. Then pass `representativeCases: .enabled`.
+5. Point previews and tests at `allCases` or `allCases(...)`.
+
+Skip enums whose list is a **subset** on purpose, or whose order is product-defined and not source order. Keep those as a differently named property.
+
+Paste [`MIGRATION.md`](MIGRATION.md) into Cursor (or your agent rules) and ask it to migrate. That file is the full prompt.
+
+## Generics
+
+```swift
+extension Box: CaseIterable where T: FullyIterableValue
+```
+
+`T` stays required on the factory, so `Box<Unconforming>.allCases(value:)` still type-checks.
+
+Nested enums that capture an enclosing generic follow the same rule on Swift 6+ (`struct Wrapper<T> { enum Kind { case value(T) } }`). Swift 5.10 does not give macros lexical context for the outer `T`. Put the generic on the enum, or call `allCases(...)`.
+
+An enum nested in `extension Wrapper` cannot see those parameters in syntax. File-level `typealias`es and parameter packs are not special-cased.
+
+## Tests and previews 🧪
+
+Same APIs everywhere. There is no XCTest or Preview environment switch.
 
 ```swift
 #expect(
@@ -201,130 +251,83 @@ Tests and previews use the same APIs as everything else: `allCases` when represe
 }
 ```
 
-There is no implicit test or preview context. Override `allCasesDefaultValue` on types that would crash or do real work (network clients, file handles, force-unwrapped URLs). For a specific fixture, pass it to `allCases(...)`.
+Override `allCasesDefaultValue` on types that would crash in a preview. For one fixture, pass it to `allCases(...)`.
 
-## 8. Concurrency guarantees
+## Concurrency 🔒
 
-- `FullyIterableValue` is **get-only**. There is no shared mutable static state.
-- Representative values are computed when you ask for them and are not cached by the package.
-- The protocol does **not** require `Sendable`. Ordinary classes and other non-`Sendable` associated values are allowed.
-- Generated functions are synchronous, deterministic, and free of force-unwraps, force-casts, locks, and `@unchecked Sendable`.
-- Mutable `static var` protocol requirements are a Swift 6 data-race error. That proposed surface API was rejected.
+`FullyIterableValue` is get-only. Representative values are computed at the call site and are not cached. The protocol does not require `Sendable`, so ordinary classes remain valid associated types.
 
-## 9. Limitations and design decisions
+Generated members are synchronous and deterministic. No force-unwraps, locks, or `@unchecked Sendable`. A mutable `static var` witness would be a Swift 6 data race, and is not part of the API.
 
-These questions were investigated against Swift 5.9 through current Swift before the API was locked.
+## Isolation
 
-### 1. Can a macro emit `allCases` only when every associated type conforms to `FullyIterableValue`?
+`@MainActor` and other global-actor enums isolate the `CaseIterable` conformance to match the type:
 
-**Not safely possible** for arbitrary concrete types.
-
-Macros expand from syntax. They cannot ask the type checker whether `UserProfile` conforms to a protocol. An unconditionally generated `static var allCases` that reads `.allCasesDefaultValue` fails to type-check the *enum* when any type does not conform. Constraining a non-generic extension with `where UserProfile: FullyIterableValue` is not legal Swift. Same-type generic tricks (`<T: FullyIterableValue> where T == UserProfile`) are an error when the constraint is unsatisfiable, and they become an error in the Swift 6 language mode even when it is satisfiable.
-
-**What this package does**
-
-- Always generate `allCases(...)`.
-- Generate parameterless `allCases` when every associated type is *syntactically* representable, or when you pass `representativeCases: .enabled`.
-- For generic enums, emit a constrained extension: `extension Box: CaseIterable where T: FullyIterableValue`. Nested enums that capture an enclosing generic parameter use the same rule: `struct Wrapper<T> { enum Kind { case value(T) } }` becomes `extension Kind: CaseIterable where T: FullyIterableValue`. That *is* fully supported on compilers that provide macro lexical context (Swift 6+). Swift 5.10 cannot see enclosing generic parameters, so those nested enums follow the unknown-name rule; put the generic on the enum or call `allCases(...)`. An enum nested in an `extension` of a generic type also cannot see those parameters in syntax. File-level `typealias`es and parameter packs are not special-cased.
-
-### 2. Can `FullyIterableValue` have mutable `static` `get set` witnesses?
-
-**Not safely possible.**
-
-A stored `static var` is nonisolated global mutable state. Under complete concurrency checking it is a warning; in the Swift 6 language mode it is an error. Hiding a lock, using `@unchecked Sendable`, or crashing on conflict would violate the package’s safety rules.
-
-Witnesses are immutable computed properties.
-
-### 3. Should `FullyIterableValue` require `Sendable`?
-
-**No.**
-
-Generated APIs do not hop isolation domains or store values in shared mutable state. Requiring `Sendable` would exclude ordinary reference types that are safe to construct at the call site.
-
-### 4. Can standard-library defaults be overridden by clients?
-
-**Not safely possible.**
-
-This package may conform `String` to `FullyIterableValue` (the protocol is ours; the type is the standard library). A downstream module cannot add a second conformance and cannot replace our witness table. Pass explicit values to `allCases(...)` to customize them.
-
-### 5. Can test-target context be detected automatically?
-
-**Not safely possible.**
-
-SwiftPM cannot inject a compile-time flag into *your* test targets. Runtime `XCTest` / environment-variable checks are brittle and were rejected. Call `allCases` or `allCases(...)` with fixtures.
-
-### 6. Can SwiftUI Preview context be detected automatically?
-
-**Not safely possible.**
-
-There is no supported compile-time preview flag. `XCODE_RUNNING_FOR_PREVIEWS` is a runtime environment variable. Previews use the same `allCases` / `allCases(...)` APIs. Override `allCasesDefaultValue` on types that would crash in a preview.
-
-### 7. Can `@FullyIterable` add `CaseIterable` from Swift 5.9 onward?
-
-**Supported with constraints.**
-
-SE-0402 extension macros shipped in Swift 5.9 and replaced the short-lived `conformance` role. This package uses `@attached(extension, conformances: CaseIterable)`, which is the supported public API. Building the plugin requires **Swift 5.10+**; generated members are Swift 5.9 syntax. Isolated global-actor `CaseIterable` conformances require **Swift 6.2+** and are selected at expansion time from the client compiler.
-
-For enums with no associated values, the generated extension is empty and the compiler synthesizes `allCases`. For representable associated-value enums, the generated `static var allCases: [Self]` witnesses `CaseIterable`.
-
-### 8. Do Swift 5.9, 5.10, Swift 6, and current Swift need compatibility strategies?
-
-**Supported with constraints.**
-
-| Area | Strategy |
+| Client compiler | Generated conformance |
 | --- | --- |
-| Tools / SPM | `swift-tools-version: 5.10` |
-| Generated Swift | 5.9 syntax; Swift 6.2+ isolated conformances only when the client compiler is 6.2+ |
-| `package` access | Emitted when the enum is `package` (SE-0386, Swift 5.9) |
-| Concurrency | Get-only witnesses; no language-mode ifdefs |
-| Swift 6 `CaseIterable` on associated-value enums | Added only when `allCases` is generated |
-| `@MainActor` enums | 6.2+: `extension Foo: @MainActor CaseIterable`. 5.10–6.1: `@MainActor extension Foo: CaseIterable` |
-| swift-syntax | `"509.0.0"..<"610.0.0"` |
+| Swift 5.10 ..< 6.2 | `@MainActor extension Foo: CaseIterable` |
+| Swift 6.2+ | `extension Foo: @MainActor CaseIterable` |
 
-## Naming algorithm
+The public API does not change. Do not mark generated `allCases` `nonisolated`. Constructing a global-actor `Self` from a nonisolated context does not type-check. The macro only sees attributes you wrote. It does not invent `@MainActor` from inferred default isolation.
+
+## Naming
 
 For each associated value, in source order:
 
-1. If the case has exactly one unlabeled value, the parameter is the case name: `profile(UserProfile)` → `profile`.
-2. Otherwise the name is the case name plus a capitalized component:
-   - the external label, when present: `article(id:)` → `articleID`;
-   - otherwise a type-derived name: `comparison(Int, Int)` → `comparisonInt`, `comparisonInt2`.
+1. One unlabeled value uses the case name. `profile(UserProfile)` becomes `profile`.
+2. Otherwise the name is the case name plus a capitalized component. The external label wins (`article(id:)` → `articleID`). Otherwise the type is used (`comparison(Int, Int)` → `comparisonInt`, `comparisonInt2`).
 3. `id`, `url`, and other common acronyms stay acronyms (`articleID`, not `articleId`).
-4. Duplicates are resolved left-to-right: first keep the name, then try a type-derived suffix, then `2`, `3`, …
-5. Swift keywords are escaped after collision resolution: `default(Int)` → `` allCases(`default`:) ``.
+4. Duplicates resolve left to right. Keep the first name, then a type suffix, then `2`, `3`, and so on.
+5. Keywords are escaped after collision resolution. `default(Int)` → `` allCases(`default`:) ``.
 
-Adding a case at the end never renames earlier parameters.
+## Collisions
 
-## Collision rules
-
-| Existing declaration | Macro behavior |
+| Already on the enum | What happens |
 | --- | --- |
-| `CaseIterable` on a no-payload enum | Warning; nothing generated |
-| `CaseIterable` on an associated-value enum | Warning; `allCases(...)` is still generated |
-| `static var allCases` | Warning; the property is preserved |
-| `static func allCases(...)` | Warning; the function is preserved |
+| `CaseIterable` on a payload-free enum | Warning. Nothing generated. |
+| `CaseIterable` on a payload enum | Warning. `allCases(...)` is still generated. |
+| `static var allCases` | Warning. Your property is kept. |
+| `static func allCases(...)` | Warning. Your function is kept. |
 
 The macro never emits a duplicate declaration.
 
 ## Access control
 
-Generated members use the enum’s access level: `public`, `package`, `fileprivate`, `private`, or implicit `internal`.
+Generated members copy the enum's access: `public`, `package`, `fileprivate`, `private`, or implicit `internal`.
 
-Global-actor enums (`@MainActor` and custom `*Actor` attributes) get a `CaseIterable` conformance that matches the client compiler: isolated `extension Foo: @MainActor CaseIterable` on Swift 6.2+, and `@MainActor extension Foo: CaseIterable` on Swift 5.10–6.1. Marking `allCases` `nonisolated` would be invalid on 6.2+: constructing a global-actor type from a nonisolated context does not type-check.
+The macro cannot see the access of associated-value types. A `public enum` with an internal associated type will not type-check. Narrow the enum or widen the associated type.
 
-The macro cannot see the access level of associated-value types. If you write `public enum` with an internal associated type, Swift will reject the generated `public` signature. Narrow the enum, or widen the associated type.
-
-## What the macro can synthesize without `FullyIterableValue`
+## What synthesizes without `FullyIterableValue`
 
 - Optionals → `nil`
 - Arrays, sets, dictionaries → empty
 - `Void` / `()` → `()`
 - Metatypes → `Type.self`
-- Function types whose result is `Void` or representable → a no-op or constant closure (generated parameters are `@escaping`, matching enum storage)
+- Function types whose result is `Void` or representable → a no-op or constant closure (`@escaping`, matching enum storage)
 - Tuples of representable types
-- The enum’s own generic parameters, via a constrained extension
+- The enum's generic parameters, via a constrained extension
 
-Existentials (`any P`), protocol compositions, and recursive `Self` associated values are not synthesized. Use `allCases(...)`.
+`any P`, protocol compositions, and recursive `Self` are not synthesized. Use `allCases(...)`.
+
+## Requirements
+
+The plugin builds with Swift 5.10+. Generated members are Swift 5.9 syntax (`package` access included). Isolated `CaseIterable` spelling is chosen from the **app** compiler.
+
+| Client compiler | What you get |
+| --- | --- |
+| **Swift 5.10 ..< 6.0** | Full API. `@MainActor` uses an isolated extension. |
+| **Swift 6.0 ..< 6.2** | Same API and the same `@MainActor` extension shape. |
+| **Swift 6.2+** | Same API. Isolated conformance: `extension Foo: @MainActor CaseIterable`. |
+
+swift-syntax `"509.0.0"..<"610.0.0"`.
+
+## Why it is this shape
+
+A macro cannot emit `static var allCases` that reads `.allCasesDefaultValue` unless every associated type is known to conform **from syntax**. `where UserProfile: FullyIterableValue` on a non-generic extension is not legal Swift. Same-type generic tricks fail when the constraint is unsatisfiable, and they fail in the Swift 6 language mode even when it is.
+
+So the factory is always generated. The property is generated when types are syntactically representable, when you pass `.enabled`, or behind `where T: FullyIterableValue` for generics.
+
+Stdlib defaults cannot be overridden from another module. There is no compile-time XCTest or SwiftUI Preview flag worth wiring up. `XCODE_RUNNING_FOR_PREVIEWS` is a runtime environment variable.
 
 ## License
 
