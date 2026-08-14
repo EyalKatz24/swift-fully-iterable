@@ -3,7 +3,6 @@
 import PackageDescription
 import CompilerPluginSupport
 
-// Swift 5.10 cannot build swift-syntax 600+. Each compiler gets a range it can compile.
 #if compiler(>=6.0)
 let expansionTestSupport: Target.Dependency = .product(
     name: "SwiftSyntaxMacrosGenericTestSupport",
