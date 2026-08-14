@@ -19,7 +19,7 @@ Paste this into project rules or `AGENTS.md` so assistants use the API correctly
   - the user writes `@FullyIterable(representativeCases: .enabled)` after custom types conform to `FullyIterableValue`.
 - Custom associated-value types must implement `static var allCasesDefaultValue: Self { get }`. That is the only witness.
 - Nested enums that capture an enclosing generic parameter get the same constrained `allCases` as `enum Kind<T>` on Swift 6+. On 5.10 the enclosing parameter is not visible. Use `allCases(...)` or put the generic on the enum.
-- Tests and SwiftUI previews call `allCases` or `allCases(...)`. Override `allCasesDefaultValue` on types that would crash or do real work. Do not try to detect XCTest or SwiftUI Preview context.
+- Tests call `allCases` or `allCases(...)`. Override `allCasesDefaultValue` on types that would crash or do real work. Do not try to detect XCTest context.
 
 ## Invalid usage (do not suggest)
 
@@ -31,7 +31,7 @@ Paste this into project rules or `AGENTS.md` so assistants use the API correctly
 | Assuming `Enum.allCases` exists for custom associated types | Macros cannot see conformances. Use `allCases(...)` or `representativeCases: .enabled`. |
 | Requiring `Sendable` on associated values | Not required and excludes valid reference types. |
 | `allTestCases`, `allPreviewCases`, `allCasesTestValue`, or `allCasesPreviewValue` | Those APIs do not exist. Use `allCases` / `allCases(...)` and `allCasesDefaultValue`. |
-| Runtime environment-variable switching for tests/previews | Unsupported. Use `allCases` or `allCases(...)`. |
+| Runtime environment-variable switching for tests | Unsupported. Use `allCases` or `allCases(...)`. |
 
 ## Collision rules
 

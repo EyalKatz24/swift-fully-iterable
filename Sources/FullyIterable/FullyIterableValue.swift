@@ -15,8 +15,8 @@ import Foundation
 /// values at each call site.
 ///
 /// Override ``allCasesDefaultValue`` on types that would crash or do real work
-/// in tests or SwiftUI previews (network clients, file handles, force-unwrapped
-/// URLs, and so on). The same default is what `allCases` uses everywhere.
+/// in tests (network clients, file handles, force-unwrapped URLs, and so on).
+/// The same default is what `allCases` uses everywhere.
 ///
 /// For a specific fixture, call `allCases(...)` and pass the values you want.
 ///

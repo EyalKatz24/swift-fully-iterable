@@ -5,7 +5,6 @@
 //  Created by Eyal Katz on 14/08/2026.
 //
 
-import Foundation
 import SwiftSyntax
 
 /// Deterministic parameter names for generated `allCases(...)`.
@@ -16,7 +15,7 @@ import SwiftSyntax
 ///
 /// 1. If the enclosing case has exactly one associated value **and** that
 ///    value is unlabeled, the parameter name is the case name
-///    (`profile(UserProfile)` → `profile`).
+///    (`ready(Temperature)` → `ready`).
 /// 2. Otherwise the name is the case name concatenated with a capitalized
 ///    component:
 ///    - the external label, when present (`article(id:)` → `articleID`)
@@ -190,31 +189,40 @@ enum ParameterNamer {
     }
 
     static func capitalizeForSuffix(_ component: String) -> String {
-        let trimmed = component.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = trimmedWhitespace(component)
         guard let first = trimmed.first else {
             return ""
         }
         if let acronym = acronymForm(trimmed) {
             return acronym
         }
-        if trimmed.unicodeScalars.allSatisfy({ CharacterSet.uppercaseLetters.contains($0) }) {
+        if trimmed.allSatisfy(\.isUppercase) {
             return trimmed
         }
         return first.uppercased() + trimmed.dropFirst()
     }
 
     static func lowerCamelPreservingAcronyms(_ identifier: String) -> String {
-        let trimmed = identifier.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = trimmedWhitespace(identifier)
         guard let first = trimmed.first else {
             return "value"
         }
         if let acronym = acronymForm(trimmed) {
             return acronym.lowercased()
         }
-        if trimmed.unicodeScalars.allSatisfy({ CharacterSet.uppercaseLetters.contains($0) }) {
+        if trimmed.allSatisfy(\.isUppercase) {
             return trimmed.lowercased()
         }
         return first.lowercased() + trimmed.dropFirst()
+    }
+
+    private static func trimmedWhitespace(_ text: String) -> String {
+        String(
+            text.drop(while: \.isWhitespace)
+                .reversed()
+                .drop(while: \.isWhitespace)
+                .reversed()
+        )
     }
 
     private static let acronyms: [String: String] = [

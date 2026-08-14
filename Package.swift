@@ -4,19 +4,25 @@ import PackageDescription
 import CompilerPluginSupport
 
 #if compiler(>=6.0)
-let expansionTestSupport: Target.Dependency = .product(
-    name: "SwiftSyntaxMacrosGenericTestSupport",
-    package: "swift-syntax"
-)
+let testDependencies: [Target.Dependency] = [
+    "FullyIterable",
+    "FullyIterableMacros",
+    .product(name: "SwiftSyntax", package: "swift-syntax"),
+    .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
+    .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
+]
 let swiftSyntax = Package.Dependency.package(
     url: "https://github.com/swiftlang/swift-syntax.git",
     "600.0.0"..<"610.0.0"
 )
 #else
-let expansionTestSupport: Target.Dependency = .product(
-    name: "SwiftSyntaxMacrosTestSupport",
-    package: "swift-syntax"
-)
+let testDependencies: [Target.Dependency] = [
+    "FullyIterable",
+    "FullyIterableMacros",
+    .product(name: "SwiftSyntax", package: "swift-syntax"),
+    .product(name: "SwiftSyntaxMacrosTestSupport", package: "swift-syntax"),
+    .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
+]
 let swiftSyntax = Package.Dependency.package(
     url: "https://github.com/swiftlang/swift-syntax.git",
     "510.0.0"..<"600.0.0"
@@ -62,14 +68,7 @@ let package = Package(
         ),
         .testTarget(
             name: "FullyIterableTests",
-            dependencies: [
-                "FullyIterable",
-                "FullyIterableMacros",
-                expansionTestSupport,
-                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-                .product(name: "SwiftParser", package: "swift-syntax"),
-            ]
+            dependencies: testDependencies
         ),
     ]
 )

@@ -5,7 +5,6 @@
 //  Created by Eyal Katz on 14/08/2026.
 //
 
-import Foundation
 import SwiftSyntaxMacros
 
 /// Implementation of the `@FullyIterable` attached macro.

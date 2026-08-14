@@ -21,7 +21,7 @@ public enum FullyIterableRepresentativeCases {
     /// function types whose result can be synthesized, metatypes, `Void`,
     /// or a generic parameter of the enum (via a constrained extension).
     ///
-    /// Custom nominal types such as `UserProfile` are **not** treated as
+    /// Custom nominal types such as `Temperature` are **not** treated as
     /// representable, even if they conform to ``FullyIterableValue`` in
     /// another file. Use ``enabled`` after you add those conformances.
     case automatic

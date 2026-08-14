@@ -7,7 +7,6 @@
 
 import Foundation
 import SwiftSyntax
-import SwiftSyntaxBuilder
 import XCTest
 
 #if canImport(FullyIterableMacros)
@@ -109,10 +108,23 @@ final class NamingTests: XCTestCase {
                 caseName: item.0,
                 callSiteLabel: item.1,
                 namingLabel: item.1,
-                type: TypeSyntax(stringLiteral: item.2)
+                type: typeSyntax(item.2)
             )
         }
         return ParameterNamer.nameParameters(values).map(\.name)
+    }
+
+    private func typeSyntax(_ description: String) -> TypeSyntax {
+        let parts = description.split(separator: ".").map(String.init)
+        if parts.count == 2 {
+            return TypeSyntax(
+                MemberTypeSyntax(
+                    baseType: IdentifierTypeSyntax(name: .identifier(parts[0])),
+                    name: .identifier(parts[1])
+                )
+            )
+        }
+        return TypeSyntax(IdentifierTypeSyntax(name: .identifier(description)))
     }
 }
 #endif

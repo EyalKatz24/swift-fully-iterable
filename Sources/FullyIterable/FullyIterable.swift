@@ -16,11 +16,11 @@ import Foundation
 ///
 /// ```swift
 /// @FullyIterable
-/// enum Tab {
-///     case home, profile, settings
+/// enum Season {
+///     case spring, summer, autumn, winter
 /// }
 ///
-/// Tab.allCases // [.home, .profile, .settings]
+/// Season.allCases // [.spring, .summer, .autumn, .winter]
 /// ```
 ///
 /// ## Enums with associated values
@@ -32,13 +32,13 @@ import Foundation
 ///
 /// ```swift
 /// @FullyIterable(representativeCases: .enabled)
-/// enum ScreenState {
-///     case loading
-///     case content(Content)
-///     case failure(message: String)
+/// enum Forecast {
+///     case pending
+///     case ready(Temperature)
+///     case unavailable(message: String)
 /// }
 ///
-/// ScreenState.allCases(content: previewContent)
+/// Forecast.allCases(ready: Temperature(celsius: 22))
 /// ```
 ///
 /// When every associated-value type can supply a ``FullyIterableValue``

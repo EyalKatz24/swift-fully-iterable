@@ -9,60 +9,61 @@ import Foundation
 import FullyIterable
 
 @FullyIterable
-enum Tab {
-    case home
-    case profile
-    case settings
+enum Season {
+    case spring
+    case summer
+    case autumn
+    case winter
 }
 
-struct Content: FullyIterableValue {
-    var title: String
+struct Temperature: FullyIterableValue {
+    var celsius: Double
 
-    static var allCasesDefaultValue: Content {
-        Content(title: "")
+    static var allCasesDefaultValue: Temperature {
+        Temperature(celsius: 0)
     }
 }
 
-struct UserProfile {
+struct Station {
     var name: String
 }
 
 @FullyIterable
-enum NetworkState {
-    case idle
-    case loading(progress: Double)
-    case failed(message: String)
+enum Condition {
+    case clear
+    case raining(millimeters: Double)
+    case unavailable(message: String)
 }
 
 @FullyIterable(representativeCases: .enabled)
-enum ScreenState {
-    case loading
-    case content(Content)
-    case failure(message: String)
+enum Forecast {
+    case pending
+    case ready(Temperature)
+    case unavailable(message: String)
 }
 
 @FullyIterable
-enum Destination {
-    case home
-    case profile(UserProfile)
-    case article(id: String)
+enum Observation {
+    case pending
+    case recorded(Station)
+    case tagged(id: String)
 }
 
-print("Tabs:", Tab.allCases)
-print("Network:", NetworkState.allCases)
-print("Screens:", ScreenState.allCases)
+print("Seasons:", Season.allCases)
+print("Conditions:", Condition.allCases)
+print("Forecasts:", Forecast.allCases)
 print(
     "Partial override:",
-    ScreenState.allCases(content: Content(title: "Hello"))
+    Forecast.allCases(ready: Temperature(celsius: 22))
 )
 print(
     "Explicit:",
-    ScreenState.allCases(
-        content: Content(title: "Hello"),
-        failureMessage: "Unavailable"
+    Forecast.allCases(
+        ready: Temperature(celsius: 22),
+        unavailableMessage: "No data"
     )
 )
 print(
     "Non-conforming associated type:",
-    Destination.allCases(profile: UserProfile(name: "Ada"))
+    Observation.allCases(recorded: Station(name: "Ada"))
 )

@@ -5,7 +5,6 @@
 //  Created by Eyal Katz on 14/08/2026.
 //
 
-import Foundation
 import SwiftBasicFormat
 import SwiftSyntax
 import SwiftSyntaxBuilder
@@ -215,10 +214,24 @@ enum FullyIterableCodegen {
     private static func parameterTypeDescription(_ type: TypeSyntax) -> String {
         let description = type.trimmedDescription
         let stripped = TypeAnalysis.stripped(type)
-        if stripped.as(FunctionTypeSyntax.self) != nil, !description.contains("@escaping") {
+        if stripped.as(FunctionTypeSyntax.self) != nil, !containsToken(description, "@escaping") {
             return "@escaping \(description)"
         }
         return description
+    }
+
+    private static func containsToken(_ text: String, _ token: String) -> Bool {
+        guard !token.isEmpty, text.count >= token.count else {
+            return false
+        }
+        var index = text.startIndex
+        while index < text.endIndex {
+            if text[index...].hasPrefix(token) {
+                return true
+            }
+            index = text.index(after: index)
+        }
+        return false
     }
 
     /// Array literals of stored function types can crash SILGen. Walk the whole
