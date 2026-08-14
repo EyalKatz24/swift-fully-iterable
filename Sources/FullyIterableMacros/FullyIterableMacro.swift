@@ -1,33 +1,18 @@
-import SwiftCompilerPlugin
-import SwiftSyntax
-import SwiftSyntaxBuilder
+//
+//  FullyIterableMacro.swift
+//  FullyIterable
+//
+//  Created by Eyal Katz on 14/08/2026.
+//
+
+import Foundation
 import SwiftSyntaxMacros
 
-/// Implementation of the `stringify` macro, which takes an expression
-/// of any type and produces a tuple containing the value of that expression
-/// and the source code that produced the value. For example
-///
-///     #stringify(x + y)
-///
-///  will expand to
-///
-///     (x + y, "x + y")
-public struct StringifyMacro: ExpressionMacro {
-    public static func expansion(
-        of node: some FreestandingMacroExpansionSyntax,
-        in context: some MacroExpansionContext
-    ) -> ExprSyntax {
-        guard let argument = node.arguments.first?.expression else {
-            fatalError("compiler bug: the macro does not have any arguments")
-        }
-
-        return "(\(argument), \(literal: argument.description))"
-    }
-}
-
-@main
-struct FullyIterablePlugin: CompilerPlugin {
-    let providingMacros: [Macro.Type] = [
-        StringifyMacro.self,
-    ]
+/// Implementation of the `@FullyIterable` attached macro.
+struct FullyIterableMacro {
+    #if compiler(>=6.0)
+    /// Keep the trivia we emit. `.auto` pretty-prints members at column zero,
+    /// which is the same indent as a file-level type in Xcode's expansion view.
+    static var formatMode: FormatMode { .disabled }
+    #endif
 }
