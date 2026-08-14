@@ -68,8 +68,6 @@ let package = Package(
                 "FullyIterableMacros",
                 expansionTestSupport,
                 .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
-                .product(name: "SwiftParser", package: "swift-syntax"),
-                .product(name: "SwiftBasicFormat", package: "swift-syntax"),
             ]
         ),
     ]

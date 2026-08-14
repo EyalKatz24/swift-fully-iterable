@@ -6,12 +6,21 @@
 //
 
 import Foundation
-import SwiftBasicFormat
 import SwiftDiagnostics
 import SwiftSyntax
 import SwiftSyntaxMacros
 
 extension FullyIterableMacro: MemberMacro {
+    /// Swift 5.10's compiler calls this older entry point. The default
+    /// implementation throws, which would drop every generated member.
+    static func expansion(
+        of node: AttributeSyntax,
+        providingMembersOf declaration: some DeclGroupSyntax,
+        in context: some MacroExpansionContext
+    ) throws -> [DeclSyntax] {
+        try expansion(of: node, providingMembersOf: declaration, conformingTo: [], in: context)
+    }
+
     static func expansion(
         of node: AttributeSyntax,
         providingMembersOf declaration: some DeclGroupSyntax,

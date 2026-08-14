@@ -31,60 +31,34 @@ enum IsolationConformanceStyle: Equatable {
 
 enum FullyIterableCodegen {
     /// Indent generated members to match existing enum cases. Xcode splices
-    /// plugin output as-is. The test harness also indents, so tests pass
-    /// `indentationWidth: Trivia()`.
+    /// plugin output as-is. The Swift 6 test harness also indents, so those
+    /// tests pass `indentationWidth: Trivia()`. Swift 5.10's harness trims
+    /// the first line, so members stay at column zero and the harness indents.
     static func indentedAsTypeMember(_ decl: DeclSyntax, of enumDecl: EnumDeclSyntax) -> DeclSyntax {
+        #if compiler(<6.0)
+        _ = enumDecl
+        return decl
+        #else
         let indent = memberIndent(of: enumDecl)
         guard !indent.isEmpty else {
             return decl
         }
-        #if compiler(>=6.0)
         return decl.indented(by: indent, indentFirstLine: true)
-        #else
-        return indenting(decl, by: indent)
         #endif
     }
 
-    private static func indenting(_ decl: DeclSyntax, by indent: Trivia) -> DeclSyntax {
-        let pad = indent.description
-        let text = pad + decl.description.split(separator: "\n", omittingEmptySubsequences: false)
-            .joined(separator: "\n" + pad)
-        return DeclSyntax(stringLiteral: text)
-    }
-
+    #if compiler(>=6.0)
     private static func memberIndent(of enumDecl: EnumDeclSyntax) -> Trivia {
         if let token = enumDecl.memberBlock.members.first?.decl.firstToken(viewMode: .sourceAccurate) {
-            let indent = lineIndent(of: token)
+            let indent = token.indentationOfLine
             if !indent.isEmpty {
                 return indent
             }
         }
-        let base = enumDecl.firstToken(viewMode: .sourceAccurate).map(lineIndent(of:)) ?? []
+        let base = enumDecl.firstToken(viewMode: .sourceAccurate).map(\.indentationOfLine) ?? []
         return Trivia(pieces: base.pieces + [.spaces(4)])
     }
-
-    private static func lineIndent(of token: TokenSyntax) -> Trivia {
-        #if compiler(>=6.0)
-        return token.indentationOfLine
-        #else
-        return trailingWhitespace(afterLastNewlineIn: token.leadingTrivia)
-        #endif
-    }
-
-    private static func trailingWhitespace(afterLastNewlineIn trivia: Trivia) -> Trivia {
-        var spaces: [TriviaPiece] = []
-        for piece in trivia.pieces {
-            switch piece {
-            case .newlines, .carriageReturns, .carriageReturnLineFeeds:
-                spaces = []
-            case .spaces, .tabs, .verticalTabs, .formfeeds:
-                spaces.append(piece)
-            default:
-                spaces = []
-            }
-        }
-        return Trivia(pieces: spaces)
-    }
+    #endif
 
     static func allCasesFunction(model: EnumModel, parameters: [ParameterNamer.NamedParameter]) -> DeclSyntax {
         let access = model.accessPrefix

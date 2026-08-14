@@ -134,32 +134,7 @@ final class GenericAndRecursiveTests: XCTestCase {
                 }
             }
             """,
-            expandedSource: """
-            struct Wrapper<T> {
-                enum Kind {
-                    case value(T)
-                    case tag(String)
-
-                        /// Returns one instance of every case, using the provided associated values.
-                        static func allCases(
-                            value: T,
-                            tag: String = .allCasesDefaultValue
-                        ) -> [Self] {
-                            [
-                                .value(value),
-                                .tag(tag)
-                            ]
-                        }
-                }
-            }
-
-            extension Wrapper.Kind: CaseIterable where T: FullyIterableValue {
-                /// Every case of this enum, using each associated type's `FullyIterableValue.allCasesDefaultValue`.
-                static var allCases: [Self] {
-                    allCases(value: .allCasesDefaultValue, tag: .allCasesDefaultValue)
-                }
-            }
-            """
+            expandedSource: nestedKindExpandedSource
         )
     }
 
@@ -173,27 +148,7 @@ final class GenericAndRecursiveTests: XCTestCase {
                 }
             }
             """,
-            expandedSource: """
-            struct Wrapper<T> {
-                enum Kind {
-                    case value(T)
-
-                        /// Returns one instance of every case, using the provided associated values.
-                        static func allCases(value: T) -> [Self] {
-                            [
-                                .value(value)
-                            ]
-                        }
-                }
-            }
-
-            extension Wrapper.Kind: CaseIterable where T: FullyIterableValue {
-                /// Every case of this enum, using each associated type's `FullyIterableValue.allCasesDefaultValue`.
-                static var allCases: [Self] {
-                    allCases(value: .allCasesDefaultValue)
-                }
-            }
-            """
+            expandedSource: nestedEnabledKindExpandedSource
         )
     }
 
@@ -207,30 +162,7 @@ final class GenericAndRecursiveTests: XCTestCase {
                 }
             }
             """,
-            expandedSource: """
-            struct Wrapper<T> {
-                enum Kind<U> {
-                    case pair(T, U)
-
-                        /// Returns one instance of every case, using the provided associated values.
-                        static func allCases(
-                            pairT: T,
-                            pairU: U
-                        ) -> [Self] {
-                            [
-                                .pair(pairT, pairU)
-                            ]
-                        }
-                }
-            }
-
-            extension Wrapper.Kind: CaseIterable where T: FullyIterableValue, U: FullyIterableValue {
-                /// Every case of this enum, using each associated type's `FullyIterableValue.allCasesDefaultValue`.
-                static var allCases: [Self] {
-                    allCases(pairT: .allCasesDefaultValue, pairU: .allCasesDefaultValue)
-                }
-            }
-            """
+            expandedSource: nestedKindWithOwnGenericExpandedSource
         )
     }
 
@@ -264,4 +196,154 @@ final class GenericAndRecursiveTests: XCTestCase {
         )
     }
 }
+
+#if compiler(>=6.0)
+private let nestedKindExpandedSource = """
+struct Wrapper<T> {
+    enum Kind {
+        case value(T)
+        case tag(String)
+
+            /// Returns one instance of every case, using the provided associated values.
+            static func allCases(
+                value: T,
+                tag: String = .allCasesDefaultValue
+            ) -> [Self] {
+                [
+                    .value(value),
+                    .tag(tag)
+                ]
+            }
+    }
+}
+
+extension Wrapper.Kind: CaseIterable where T: FullyIterableValue {
+    /// Every case of this enum, using each associated type's `FullyIterableValue.allCasesDefaultValue`.
+    static var allCases: [Self] {
+        allCases(value: .allCasesDefaultValue, tag: .allCasesDefaultValue)
+    }
+}
+"""
+
+private let nestedEnabledKindExpandedSource = """
+struct Wrapper<T> {
+    enum Kind {
+        case value(T)
+
+            /// Returns one instance of every case, using the provided associated values.
+            static func allCases(value: T) -> [Self] {
+                [
+                    .value(value)
+                ]
+            }
+    }
+}
+
+extension Wrapper.Kind: CaseIterable where T: FullyIterableValue {
+    /// Every case of this enum, using each associated type's `FullyIterableValue.allCasesDefaultValue`.
+    static var allCases: [Self] {
+        allCases(value: .allCasesDefaultValue)
+    }
+}
+"""
+
+private let nestedKindWithOwnGenericExpandedSource = """
+struct Wrapper<T> {
+    enum Kind<U> {
+        case pair(T, U)
+
+            /// Returns one instance of every case, using the provided associated values.
+            static func allCases(
+                pairT: T,
+                pairU: U
+            ) -> [Self] {
+                [
+                    .pair(pairT, pairU)
+                ]
+            }
+    }
+}
+
+extension Wrapper.Kind: CaseIterable where T: FullyIterableValue, U: FullyIterableValue {
+    /// Every case of this enum, using each associated type's `FullyIterableValue.allCasesDefaultValue`.
+    static var allCases: [Self] {
+        allCases(pairT: .allCasesDefaultValue, pairU: .allCasesDefaultValue)
+    }
+}
+"""
+#else
+private let nestedKindExpandedSource = """
+struct Wrapper<T> {
+    enum Kind {
+        case value(T)
+        case tag(String)
+
+        /// Returns one instance of every case, using the provided associated values.
+        static func allCases(
+            value: T,
+            tag: String = .allCasesDefaultValue
+        ) -> [Self] {
+            [
+                .value(value),
+                .tag(tag)
+            ]
+        }
+    }
+}
+
+extension Wrapper.Kind: CaseIterable where T: FullyIterableValue {
+    /// Every case of this enum, using each associated type's `FullyIterableValue.allCasesDefaultValue`.
+    static var allCases: [Self] {
+        allCases(value: .allCasesDefaultValue, tag: .allCasesDefaultValue)
+    }
+}
+"""
+
+private let nestedEnabledKindExpandedSource = """
+struct Wrapper<T> {
+    enum Kind {
+        case value(T)
+
+        /// Returns one instance of every case, using the provided associated values.
+        static func allCases(value: T) -> [Self] {
+            [
+                .value(value)
+            ]
+        }
+    }
+}
+
+extension Wrapper.Kind: CaseIterable where T: FullyIterableValue {
+    /// Every case of this enum, using each associated type's `FullyIterableValue.allCasesDefaultValue`.
+    static var allCases: [Self] {
+        allCases(value: .allCasesDefaultValue)
+    }
+}
+"""
+
+private let nestedKindWithOwnGenericExpandedSource = """
+struct Wrapper<T> {
+    enum Kind<U> {
+        case pair(T, U)
+
+        /// Returns one instance of every case, using the provided associated values.
+        static func allCases(
+            pairT: T,
+            pairU: U
+        ) -> [Self] {
+            [
+                .pair(pairT, pairU)
+            ]
+        }
+    }
+}
+
+extension Wrapper.Kind: CaseIterable where T: FullyIterableValue, U: FullyIterableValue {
+    /// Every case of this enum, using each associated type's `FullyIterableValue.allCasesDefaultValue`.
+    static var allCases: [Self] {
+        allCases(pairT: .allCasesDefaultValue, pairU: .allCasesDefaultValue)
+    }
+}
+"""
+#endif
 #endif
