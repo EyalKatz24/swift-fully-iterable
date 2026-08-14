@@ -44,7 +44,7 @@ final class DiagnosticTests: XCTestCase {
                         FixItSpec(message: "remove '@FullyIterable'")
                     ]
                 )
-            ],
+            ]
         )
     }
 
@@ -76,7 +76,7 @@ final class DiagnosticTests: XCTestCase {
                         FixItSpec(message: "remove '@FullyIterable'")
                     ]
                 )
-            ],
+            ]
         )
     }
 
@@ -100,7 +100,7 @@ final class DiagnosticTests: XCTestCase {
                     column: 1,
                     severity: .error
                 )
-            ],
+            ]
         )
     }
 
@@ -146,7 +146,7 @@ final class DiagnosticTests: XCTestCase {
                         )
                     ]
                 )
-            ],
+            ]
         )
     }
 
@@ -191,7 +191,7 @@ final class DiagnosticTests: XCTestCase {
                     column: 1,
                     severity: .warning
                 )
-            ],
+            ]
         )
     }
 
@@ -223,7 +223,7 @@ final class DiagnosticTests: XCTestCase {
                         FixItSpec(message: "remove '@FullyIterable'")
                     ]
                 )
-            ],
+            ]
         )
     }
 
@@ -255,7 +255,7 @@ final class DiagnosticTests: XCTestCase {
                         FixItSpec(message: "remove '@FullyIterable'")
                     ]
                 )
-            ],
+            ]
         )
     }
 
@@ -289,7 +289,7 @@ final class DiagnosticTests: XCTestCase {
                     column: 1,
                     severity: .warning
                 )
-            ],
+            ]
         )
     }
 }

@@ -235,14 +235,18 @@ final class SynthesizedRuntimeTests: XCTestCase {
     }
 
     func testNestedEnumCapturesEnclosingGeneric() {
+        XCTAssertEqual(
+            WrapperFixture<Int>.Kind.allCases(value: 0),
+            [.value(0), .tag("")]
+        )
+        XCTAssertEqual(
+            WrapperFixture<Unconforming>.Kind.allCases(value: Unconforming()),
+            [.value(Unconforming()), .tag("")]
+        )
+        #if compiler(>=6.2)
         let cases: [WrapperFixture<Int>.Kind] = WrapperFixture<Int>.Kind.allCases
         XCTAssertEqual(cases, [.value(0), .tag("")])
-        XCTAssertEqual(
-            WrapperFixture<Unconforming>.Kind.allCases(value: Unconforming()), [
-                .value(Unconforming()),
-                .tag(""),
-            ]
-        )
+        #endif
     }
 
     func testIndirectCaseExplicitFunction() {

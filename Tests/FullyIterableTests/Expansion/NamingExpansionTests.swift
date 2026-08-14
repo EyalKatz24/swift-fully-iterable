@@ -37,7 +37,7 @@ final class NamingExpansionTests: XCTestCase {
 
             extension Payload: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -68,7 +68,7 @@ final class NamingExpansionTests: XCTestCase {
 
             extension Payload: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -102,7 +102,7 @@ final class NamingExpansionTests: XCTestCase {
 
             extension Request: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -137,7 +137,7 @@ final class NamingExpansionTests: XCTestCase {
 
             extension Comparison: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -166,7 +166,7 @@ final class NamingExpansionTests: XCTestCase {
                     ]
                 }
             }
-            """,
+            """
         )
         assertFullyIterableExpansion(
             """
@@ -196,7 +196,7 @@ final class NamingExpansionTests: XCTestCase {
                     ]
                 }
             }
-            """,
+            """
         )
     }
 }

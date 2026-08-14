@@ -35,7 +35,7 @@ final class ExpansionTests: XCTestCase {
 
             extension Tab: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -64,7 +64,7 @@ final class ExpansionTests: XCTestCase {
                         FixItSpec(message: "remove '@FullyIterable'")
                     ]
                 )
-            ],
+            ]
         )
     }
 
@@ -104,7 +104,7 @@ final class ExpansionTests: XCTestCase {
 
             extension NetworkState: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -136,7 +136,7 @@ final class ExpansionTests: XCTestCase {
                     ]
                 }
             }
-            """,
+            """
         )
     }
 
@@ -176,7 +176,7 @@ final class ExpansionTests: XCTestCase {
 
             extension ScreenState: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -202,7 +202,7 @@ final class ExpansionTests: XCTestCase {
                     ]
                 }
             }
-            """,
+            """
         )
     }
 
@@ -236,7 +236,7 @@ final class ExpansionTests: XCTestCase {
 
             extension Destination: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -269,7 +269,7 @@ final class ExpansionTests: XCTestCase {
                     allCases(value: .allCasesDefaultValue)
                 }
             }
-            """,
+            """
         )
     }
 
@@ -311,7 +311,7 @@ final class ExpansionTests: XCTestCase {
                     column: 1,
                     severity: .warning
                 )
-            ],
+            ]
         )
     }
 
@@ -342,7 +342,7 @@ final class ExpansionTests: XCTestCase {
 
             extension Keyword: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -382,7 +382,7 @@ final class ExpansionTests: XCTestCase {
 
             extension Payload: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -405,7 +405,7 @@ final class ExpansionTests: XCTestCase {
                     ]
                 }
             }
-            """,
+            """
         )
     }
 
@@ -434,7 +434,7 @@ final class ExpansionTests: XCTestCase {
                     ]
                 }
             }
-            """,
+            """
         )
     }
 
@@ -464,7 +464,7 @@ final class ExpansionTests: XCTestCase {
                     ]
                 }
             }
-            """,
+            """
         )
     }
 
@@ -487,7 +487,7 @@ final class ExpansionTests: XCTestCase {
                     ]
                 }
             }
-            """,
+            """
         )
     }
 }

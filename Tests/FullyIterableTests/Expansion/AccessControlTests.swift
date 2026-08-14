@@ -37,7 +37,7 @@ final class AccessControlTests: XCTestCase {
 
             extension Destination: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -68,7 +68,7 @@ final class AccessControlTests: XCTestCase {
 
             extension Destination: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -99,7 +99,7 @@ final class AccessControlTests: XCTestCase {
 
             extension Destination: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -130,7 +130,7 @@ final class AccessControlTests: XCTestCase {
 
             extension Destination: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -174,7 +174,7 @@ final class AccessControlTests: XCTestCase {
             }
 
             \(caseIterableExtension)
-            """,
+            """
         )
     }
 
@@ -218,7 +218,7 @@ final class AccessControlTests: XCTestCase {
             }
 
             \(caseIterableExtension)
-            """,
+            """
         )
     }
 
@@ -262,7 +262,7 @@ final class AccessControlTests: XCTestCase {
             }
 
             \(caseIterableExtension)
-            """,
+            """
         )
     }
 
@@ -293,7 +293,7 @@ final class AccessControlTests: XCTestCase {
 
             extension Destination: CaseIterable {
             }
-            """,
+            """
         )
     }
 }

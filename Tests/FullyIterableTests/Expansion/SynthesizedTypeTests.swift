@@ -23,7 +23,7 @@ final class SynthesizedTypeTests: XCTestCase {
 
             extension Empty: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -57,7 +57,7 @@ final class SynthesizedTypeTests: XCTestCase {
 
             extension Flag: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -94,7 +94,7 @@ final class SynthesizedTypeTests: XCTestCase {
 
             extension Event: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -143,7 +143,7 @@ final class SynthesizedTypeTests: XCTestCase {
 
             extension Payload: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -184,7 +184,7 @@ final class SynthesizedTypeTests: XCTestCase {
 
             extension Callbacks: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -215,7 +215,7 @@ final class SynthesizedTypeTests: XCTestCase {
 
             extension Payload: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -252,7 +252,7 @@ final class SynthesizedTypeTests: XCTestCase {
 
             extension Payload: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -289,7 +289,7 @@ final class SynthesizedTypeTests: XCTestCase {
 
             extension Payload: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -318,7 +318,7 @@ final class SynthesizedTypeTests: XCTestCase {
                     ]
                 }
             }
-            """,
+            """
         )
     }
 
@@ -359,7 +359,7 @@ final class SynthesizedTypeTests: XCTestCase {
 
             extension Callbacks: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -404,7 +404,7 @@ final class SynthesizedTypeTests: XCTestCase {
 
             extension Payload: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -441,7 +441,7 @@ final class SynthesizedTypeTests: XCTestCase {
 
             extension Callbacks: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -472,7 +472,7 @@ final class SynthesizedTypeTests: XCTestCase {
 
             extension Flag: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -505,7 +505,7 @@ final class SynthesizedTypeTests: XCTestCase {
 
             extension Tab: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -546,7 +546,7 @@ final class SynthesizedTypeTests: XCTestCase {
 
             extension Payload: CaseIterable {
             }
-            """,
+            """
         )
     }
 }

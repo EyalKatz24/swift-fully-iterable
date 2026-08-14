@@ -45,7 +45,7 @@ final class GenericAndRecursiveTests: XCTestCase {
                     allCases(bothA: .allCasesDefaultValue, bothB: .allCasesDefaultValue)
                 }
             }
-            """,
+            """
         )
     }
 
@@ -81,7 +81,7 @@ final class GenericAndRecursiveTests: XCTestCase {
                     allCases(value: .allCasesDefaultValue, tag: .allCasesDefaultValue)
                 }
             }
-            """,
+            """
         )
     }
 
@@ -119,7 +119,7 @@ final class GenericAndRecursiveTests: XCTestCase {
                     column: 1,
                     severity: .warning
                 )
-            ],
+            ]
         )
     }
 
@@ -159,7 +159,7 @@ final class GenericAndRecursiveTests: XCTestCase {
                     allCases(value: .allCasesDefaultValue, tag: .allCasesDefaultValue)
                 }
             }
-            """,
+            """
         )
     }
 
@@ -193,7 +193,7 @@ final class GenericAndRecursiveTests: XCTestCase {
                     allCases(value: .allCasesDefaultValue)
                 }
             }
-            """,
+            """
         )
     }
 
@@ -230,7 +230,7 @@ final class GenericAndRecursiveTests: XCTestCase {
                     allCases(pairT: .allCasesDefaultValue, pairU: .allCasesDefaultValue)
                 }
             }
-            """,
+            """
         )
     }
 
@@ -260,7 +260,7 @@ final class GenericAndRecursiveTests: XCTestCase {
                     ]
                 }
             }
-            """,
+            """
         )
     }
 }

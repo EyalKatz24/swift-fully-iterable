@@ -27,7 +27,7 @@ final class EnumShapeTests: XCTestCase {
 
             extension Tab: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -69,7 +69,7 @@ final class EnumShapeTests: XCTestCase {
 
             extension Tab: CaseIterable {
             }
-            """,
+            """
         )
     }
 
@@ -100,7 +100,7 @@ final class EnumShapeTests: XCTestCase {
 
             extension Destination: CaseIterable {
             }
-            """,
+            """
         )
     }
 }
