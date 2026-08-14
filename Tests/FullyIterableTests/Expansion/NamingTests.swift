@@ -7,6 +7,7 @@
 
 import Foundation
 import SwiftSyntax
+import SwiftSyntaxBuilder
 import XCTest
 
 #if canImport(FullyIterableMacros)

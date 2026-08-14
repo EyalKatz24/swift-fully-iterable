@@ -567,10 +567,14 @@ enum TypeAnalysis {
 
 extension TypeAnalysis {
     static func typeFromGenericArgument(_ argument: GenericArgumentSyntax) -> TypeSyntax {
+        #if compiler(<6.0)
+        return argument.argument
+        #else
         var text = argument.trimmedDescription
         while text.last == "," {
             text.removeLast()
         }
         return TypeSyntax(stringLiteral: text)
+        #endif
     }
 }
