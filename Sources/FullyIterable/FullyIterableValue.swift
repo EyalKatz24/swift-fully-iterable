@@ -25,7 +25,7 @@ import Foundation
 /// which is a data race under Swift 6 and complete concurrency checking.
 ///
 /// This protocol does **not** require ``Sendable``. Generated APIs never store
-/// representative values in shared mutable state; they construct `[Self]`
+/// representative values in shared mutable state. They construct `[Self]`
 /// synchronously at the call site.
 public protocol FullyIterableValue {
     /// The representative value used by generated `allCases`.

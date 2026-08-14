@@ -129,7 +129,7 @@ final class DiagnosticTests: XCTestCase {
             """,
             diagnostics: [
                 DiagnosticSpec(
-                    message: "this enum declares 'CaseIterable' but has associated values; '@FullyIterable' cannot synthesize 'CaseIterable' unless representative-value conveniences are generated",
+                    message: "'@FullyIterable' cannot synthesize 'CaseIterable' on an associated-value enum unless representative-value conveniences are generated",
                     line: 1,
                     column: 1,
                     severity: .warning,

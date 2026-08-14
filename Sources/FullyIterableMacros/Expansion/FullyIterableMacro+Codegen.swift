@@ -13,11 +13,11 @@ import SwiftSyntaxBuilder
 /// How generated `CaseIterable` extensions attach global-actor isolation.
 ///
 /// Isolated protocol conformances (`extension Foo: @MainActor CaseIterable`)
-/// are Swift 6.2+. Swift 5.10–6.1 accept `@MainActor extension Foo: CaseIterable`.
+/// are Swift 6.2+. Swift 5.10 to 6.1 accept `@MainActor extension Foo: CaseIterable`.
 enum IsolationConformanceStyle: Equatable {
     /// Swift 6.2+: `extension Foo: @MainActor CaseIterable`.
     case isolatedProtocol
-    /// Swift 5.10–6.1: `@MainActor extension Foo: CaseIterable`.
+    /// Swift 5.10 to 6.1: `@MainActor extension Foo: CaseIterable`.
     case isolatedExtension
 
     static var current: IsolationConformanceStyle {
@@ -31,7 +31,7 @@ enum IsolationConformanceStyle: Equatable {
 
 enum FullyIterableCodegen {
     /// Indent generated members to match existing enum cases. Xcode splices
-    /// plugin output as-is; the test harness also indents, so tests pass
+    /// plugin output as-is. The test harness also indents, so tests pass
     /// `indentationWidth: Trivia()`.
     static func indentedAsTypeMember(_ decl: DeclSyntax, of enumDecl: EnumDeclSyntax) -> DeclSyntax {
         let indent = memberIndent(of: enumDecl)

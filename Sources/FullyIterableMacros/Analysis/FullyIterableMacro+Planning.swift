@@ -114,8 +114,8 @@ enum ExpansionPlanner {
     }
 
     /// A default argument is only safe on the member function when it type-checks
-    /// without extra generic constraints. Generic associated values — including
-    /// parameters captured from an enclosing type — stay required so
+    /// without extra generic constraints. Generic associated values, including
+    /// parameters captured from an enclosing type, stay required so
     /// `Box<Unconforming>.allCases(value:)` and `Wrapper<Unconforming>.Kind.allCases(value:)`
     /// remain valid.
     ///

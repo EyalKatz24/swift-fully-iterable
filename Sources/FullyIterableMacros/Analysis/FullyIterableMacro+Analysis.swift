@@ -123,7 +123,7 @@ enum EnumAnalysis {
     }
 
     /// Global-actor attributes that must isolate the generated `CaseIterable`
-    /// conformance. Without this, `@MainActor` enums fail Swift 6 isolation checks.
+    /// conformance. Needed so `@MainActor` enums pass Swift 6 isolation checks.
     private static func isolationAttribute(from enumDecl: EnumDeclSyntax) -> String? {
         for attribute in enumDecl.attributes {
             guard let attr = attribute.as(AttributeSyntax.self) else {

@@ -12,8 +12,7 @@ import Foundation
 ///
 /// Swift macros expand from syntax, not from the type checker. They cannot
 /// ask whether an arbitrary associated-value type conforms to
-/// ``FullyIterableValue``. This option is the explicit, compile-time policy
-/// that replaces that missing semantic query.
+/// ``FullyIterableValue``. This is the compile-time policy for that gap.
 public enum FullyIterableRepresentativeCases {
     /// Emit conveniences only when every associated-value type is
     /// *syntactically* known to be representable:

@@ -103,7 +103,7 @@ extension FullyIterableMacro: MemberMacro {
 
 extension FullyIterableMacro {
     /// Enclosing types and functions. Empty on Swift 5.10, which does not
-    /// populate this; parent syntax still covers expansion tests.
+    /// populate this. Parent syntax still covers expansion tests.
     static func lexicalContext(from context: some MacroExpansionContext) -> [Syntax] {
         #if compiler(>=6.0)
         return context.lexicalContext

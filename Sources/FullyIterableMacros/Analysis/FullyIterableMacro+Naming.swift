@@ -19,9 +19,9 @@ import SwiftSyntax
 ///    (`profile(UserProfile)` → `profile`).
 /// 2. Otherwise the name is the case name concatenated with a capitalized
 ///    component:
-///    - the external label, when present (`article(id:)` → `articleID`);
+///    - the external label, when present (`article(id:)` → `articleID`)
 ///    - otherwise a type-derived name (`comparison(Int, Int)` →
-///      `comparisonInt`, `comparisonInt2`).
+///      `comparisonInt`, `comparisonInt2`)
 ///
 /// Suffix capitalization follows Swift API Design Guidelines and treats
 /// common acronyms (`id` → `ID`, `url` → `URL`) as a single unit.

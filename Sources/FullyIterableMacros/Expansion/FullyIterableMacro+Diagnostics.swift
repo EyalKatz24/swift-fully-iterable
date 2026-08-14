@@ -49,7 +49,7 @@ extension FullyIterableDiagnostic: DiagnosticMessage {
         case .redundantCaseIterable:
             return "'@FullyIterable' will not add a 'CaseIterable' conformance because this enum already declares one"
         case .caseIterableWithAssociatedValues:
-            return "this enum declares 'CaseIterable' but has associated values; '@FullyIterable' cannot synthesize 'CaseIterable' unless representative-value conveniences are generated"
+            return "'@FullyIterable' cannot synthesize 'CaseIterable' on an associated-value enum unless representative-value conveniences are generated"
         case .enabledRepresentativeCasesNote:
             return "'@FullyIterable' cannot generate 'allCases' for recursive associated values, even when 'representativeCases' is '.enabled'"
         }
