@@ -319,7 +319,7 @@ The plugin builds with Swift 5.10+. Generated members are Swift 5.9 syntax (`pac
 | **Swift 6.0 ..< 6.2** | Same API and the same `@MainActor` extension shape. |
 | **Swift 6.2+** | Same API. Isolated conformance: `extension Foo: @MainActor CaseIterable`. |
 
-swift-syntax `"509.0.0"..<"610.0.0"`.
+swift-syntax `"510.0.0"..<"600.0.0"` on Swift 5.10, `"600.0.0"..<"610.0.0"` on Swift 6.
 
 ## Why it is this shape
 

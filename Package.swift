@@ -3,15 +3,24 @@
 import PackageDescription
 import CompilerPluginSupport
 
+// Swift 5.10 cannot build swift-syntax 600+. Each compiler gets a range it can compile.
 #if compiler(>=6.0)
 let expansionTestSupport: Target.Dependency = .product(
     name: "SwiftSyntaxMacrosGenericTestSupport",
     package: "swift-syntax"
 )
+let swiftSyntax = Package.Dependency.package(
+    url: "https://github.com/swiftlang/swift-syntax.git",
+    "600.0.0"..<"610.0.0"
+)
 #else
 let expansionTestSupport: Target.Dependency = .product(
     name: "SwiftSyntaxMacrosTestSupport",
     package: "swift-syntax"
+)
+let swiftSyntax = Package.Dependency.package(
+    url: "https://github.com/swiftlang/swift-syntax.git",
+    "510.0.0"..<"600.0.0"
 )
 #endif
 
@@ -31,7 +40,7 @@ let package = Package(
         ),
     ],
     dependencies: [
-        .package(url: "https://github.com/swiftlang/swift-syntax.git", "509.0.0"..<"610.0.0"),
+        swiftSyntax,
     ],
     targets: [
         .macro(
@@ -59,6 +68,8 @@ let package = Package(
                 "FullyIterableMacros",
                 expansionTestSupport,
                 .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
+                .product(name: "SwiftParser", package: "swift-syntax"),
+                .product(name: "SwiftBasicFormat", package: "swift-syntax"),
             ]
         ),
     ]
