@@ -9,14 +9,8 @@ import SwiftBasicFormat
 import SwiftSyntax
 import SwiftSyntaxBuilder
 
-/// How generated `CaseIterable` extensions attach global-actor isolation.
-///
-/// Isolated protocol conformances (`extension Foo: @MainActor CaseIterable`)
-/// are Swift 6.2+. Swift 5.10 to 6.1 accept `@MainActor extension Foo: CaseIterable`.
 enum IsolationConformanceStyle: Equatable {
-    /// Swift 6.2+: `extension Foo: @MainActor CaseIterable`.
     case isolatedProtocol
-    /// Swift 5.10 to 6.1: `@MainActor extension Foo: CaseIterable`.
     case isolatedExtension
 
     static var current: IsolationConformanceStyle {
@@ -29,10 +23,6 @@ enum IsolationConformanceStyle: Equatable {
 }
 
 enum FullyIterableCodegen {
-    /// Indent generated members to match existing enum cases. Xcode splices
-    /// plugin output as-is. The Swift 6 test harness also indents, so those
-    /// tests pass `indentationWidth: Trivia()`. Swift 5.10's harness trims
-    /// the first line, so members stay at column zero and the harness indents.
     static func indentedAsTypeMember(_ decl: DeclSyntax, of enumDecl: EnumDeclSyntax) -> DeclSyntax {
         #if compiler(<6.0)
         _ = enumDecl
@@ -177,8 +167,6 @@ enum FullyIterableCodegen {
         )
     }
 
-    /// Isolated conformances (`extension Foo: @MainActor CaseIterable`) are
-    /// Swift 6.2+. Older compilers get `@MainActor extension Foo: CaseIterable`.
     static func isolatedConformance(
         isolationAttribute: String?,
         includeCaseIterable: Bool,
@@ -208,9 +196,6 @@ enum FullyIterableCodegen {
         return "\(parameter.escapedName): \(type)"
     }
 
-    /// Function types stored in enum cases are `@escaping`. Optional or
-    /// tuple-wrapped functions are values, not parameters, so they must not
-    /// be marked `@escaping` or the generated signature will not type-check.
     private static func parameterTypeDescription(_ type: TypeSyntax) -> String {
         let description = type.trimmedDescription
         let stripped = TypeAnalysis.stripped(type)
@@ -234,9 +219,6 @@ enum FullyIterableCodegen {
         return false
     }
 
-    /// Array literals of stored function types can crash SILGen. Walk the whole
-    /// type so nested forms like `[(Int) -> Void]` and `Optional<(Int) -> Void>`
-    /// still use `append`.
     private static func containsFunctionType(_ type: TypeSyntax) -> Bool {
         containsFunctionType(Syntax(type))
     }
@@ -348,8 +330,6 @@ enum FullyIterableCodegen {
         return ".allCasesDefaultValue"
     }
 
-    /// `Result` of tuples, functions, metatypes, or `Void` does not conform to
-    /// `FullyIterableValue`. Synthesize `.success(...)` so those expansions type-check.
     private static func shouldSynthesizeResult(_ type: TypeSyntax) -> Bool {
         if let identifier = type.as(IdentifierTypeSyntax.self) {
             return identifier.name.text == "Result"

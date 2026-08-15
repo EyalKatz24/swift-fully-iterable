@@ -10,8 +10,6 @@ import SwiftSyntax
 import SwiftSyntaxMacros
 
 extension FullyIterableMacro: MemberMacro {
-    /// Swift 5.10's compiler calls this older entry point. The default
-    /// implementation throws, which would drop every generated member.
     static func expansion(
         of node: AttributeSyntax,
         providingMembersOf declaration: some DeclGroupSyntax,
@@ -110,8 +108,6 @@ extension FullyIterableMacro: MemberMacro {
 }
 
 extension FullyIterableMacro {
-    /// Enclosing types and functions. Empty on Swift 5.10, which does not
-    /// populate this. Parent syntax still covers expansion tests.
     static func lexicalContext(from context: some MacroExpansionContext) -> [Syntax] {
         #if compiler(>=6.0)
         return context.lexicalContext

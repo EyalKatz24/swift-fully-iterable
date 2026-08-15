@@ -11,8 +11,6 @@ import XCTest
 #if canImport(FullyIterableMacros)
 @testable import FullyIterableMacros
 
-/// These tests call both isolation styles on every compiler so Swift 5.10 and
-/// Swift 6.2+ codegen stays covered without a second toolchain.
 final class IsolationStyleTests: XCTestCase {
     func testSwift510Through61UsesIsolatedExtension() {
         XCTAssertEqual(

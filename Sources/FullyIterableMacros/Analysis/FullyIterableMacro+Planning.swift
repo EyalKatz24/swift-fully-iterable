@@ -28,8 +28,6 @@ struct ExpansionPlan {
         conveniencePlacement != .none
     }
 
-    /// True when this expansion emits `allCases(...)` with a default for every
-    /// parameter, so the `allCases` property can call `allCases()`.
     var functionHasAllDefaults: Bool {
         generateFunction && parameters.allSatisfy { $0.defaultExpression != nil }
     }
@@ -112,16 +110,6 @@ enum ExpansionPlanner {
         !existing.hasAllCasesProperty
     }
 
-    /// A default argument is only safe on the member function when it type-checks
-    /// without extra generic constraints. Generic associated values, including
-    /// parameters captured from an enclosing type, stay required so
-    /// `Box<Unconforming>.allCases(value:)` and `Wrapper<Unconforming>.Kind.allCases(value:)`
-    /// remain valid.
-    ///
-    /// Macros cannot see protocol conformances. Unknown nominal types are treated
-    /// as **not** `FullyIterableValue` unless `representativeCases: .enabled`.
-    /// Collections and optionals *do* conform unconditionally, so they still get
-    /// a default (`[]`, `[:]`, or `nil`).
     static func defaultExpression(
         for type: TypeSyntax,
         policy: RepresentativeCasesPolicy,
@@ -173,8 +161,6 @@ enum ExpansionPlanner {
         return result
     }
 
-    /// Generic parameters that the generated leading-dot representative
-    /// expression actually needs to conform to `FullyIterableValue`.
     private static func constraintSubjects(in type: TypeSyntax, genericParameters: Set<String>) -> [String] {
         if TypeAnalysis.isVoid(type) {
             return []

@@ -7,35 +7,6 @@
 
 import SwiftSyntax
 
-/// Deterministic parameter names for generated `allCases(...)`.
-///
-/// ## Algorithm
-///
-/// For each associated value, in source-declaration order:
-///
-/// 1. If the enclosing case has exactly one associated value **and** that
-///    value is unlabeled, the parameter name is the case name
-///    (`ready(Temperature)` → `ready`).
-/// 2. Otherwise the name is the case name concatenated with a capitalized
-///    component:
-///    - the external label, when present (`article(id:)` → `articleID`)
-///    - otherwise a type-derived name (`comparison(Int, Int)` →
-///      `comparisonInt`, `comparisonInt2`)
-///
-/// Suffix capitalization follows Swift API Design Guidelines and treats
-/// common acronyms (`id` → `ID`, `url` → `URL`) as a single unit.
-///
-/// 3. Duplicate names are resolved left-to-right. The first occurrence is
-///    kept. Later collisions first try appending a type-derived suffix when
-///    that suffix is not already present, then a numeric suffix starting at
-///    `2`.
-///
-/// 4. Swift keywords and reserved names are escaped with backticks after
-///    collision resolution.
-///
-/// The algorithm never inspects protocol conformances. It is stable for a
-/// given source declaration: adding a case at the end cannot rename earlier
-/// parameters.
 enum ParameterNamer {
     struct NamedParameter {
         var value: AssociatedValueModel

@@ -21,9 +21,7 @@ struct ExistingMembers: Equatable {
 
 struct AssociatedValueModel {
     var caseName: String
-    /// External argument label used when constructing the enum case, or `nil` if unlabeled.
     var callSiteLabel: String?
-    /// Source label used by the naming algorithm, or `nil` if the value is unlabeled.
     var namingLabel: String?
     var type: TypeSyntax
 
@@ -34,8 +32,6 @@ struct AssociatedValueModel {
 
 struct CaseModel {
     var name: String
-    /// `nil` means the case has no parameter clause (`case home`).
-    /// Empty means an empty clause (`case home()`).
     var associatedValues: [AssociatedValueModel]?
 
     var hasParameterClause: Bool {
@@ -121,8 +117,6 @@ enum EnumAnalysis {
         }
     }
 
-    /// Global-actor attributes that must isolate the generated `CaseIterable`
-    /// conformance. Needed so `@MainActor` enums pass Swift 6 isolation checks.
     private static func isolationAttribute(from enumDecl: EnumDeclSyntax) -> String? {
         for attribute in enumDecl.attributes {
             guard let attr = attribute.as(AttributeSyntax.self) else {
@@ -140,12 +134,6 @@ enum EnumAnalysis {
         return nil
     }
 
-    /// Generic names in scope for associated-value analysis: this enum's
-    /// parameters, then enclosing types from `lexicalContext` (what the
-    /// compiler plugin can see) and parent syntax (what expansion tests
-    /// provide). Inner names win when they shadow. Nested enums then match
-    /// `enum Kind<T>`. Drop `lexicalContext` / the parent walk to restore
-    /// "enum clause only."
     private static func genericParameterNames(
         from enumDecl: EnumDeclSyntax,
         lexicalContext: [Syntax]
@@ -284,14 +272,8 @@ extension VariableDeclSyntax {
 }
 
 enum TypeRepresentability {
-    /// Standard-library and Foundation types this package conforms, plus
-    /// optionals, collections, tuples, closures, metatypes, `Void`, and
-    /// generic parameters of the enum and its enclosing types.
     case automatic
-    /// Only representable when the caller opts into `.enabled`.
     case custom
-    /// Recursive `Self` / same-enum associated values that cannot be
-    /// constructed from representative values alone.
     case recursive
 }
 

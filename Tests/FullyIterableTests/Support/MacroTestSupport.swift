@@ -47,7 +47,7 @@ func assertFullyIterableExpansion(
         expandedSource: expectedExpandedSource,
         diagnostics: diagnostics,
         macros: ["FullyIterable": FullyIterableMacro.self],
-        indentationWidth: Trivia(),
+        indentationWidth: .spaces(4),
         file: file,
         line: line
     )
