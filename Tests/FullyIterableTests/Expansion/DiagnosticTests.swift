@@ -12,7 +12,7 @@ import XCTest
 import SwiftSyntaxMacrosGenericTestSupport
 #endif
 
-#if canImport(FullyIterableMacros)
+#if compiler(>=6.0) && canImport(FullyIterableMacros)
 final class DiagnosticTests: XCTestCase {
     func testNotAnEnumOnStruct() {
         assertFullyIterableExpansion(

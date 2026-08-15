@@ -8,7 +8,7 @@
 import Foundation
 import XCTest
 
-#if canImport(FullyIterableMacros)
+#if compiler(>=6.0) && canImport(FullyIterableMacros)
 final class AccessControlTests: XCTestCase {
     func testPackageEnum() {
         assertFullyIterableExpansion(
