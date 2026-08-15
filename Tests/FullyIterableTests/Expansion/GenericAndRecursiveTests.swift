@@ -10,8 +10,6 @@ import XCTest
 
 #if canImport(SwiftSyntaxMacrosGenericTestSupport)
 import SwiftSyntaxMacrosGenericTestSupport
-#elseif canImport(SwiftSyntaxMacrosTestSupport)
-import SwiftSyntaxMacrosTestSupport
 #endif
 
 #if canImport(FullyIterableMacros)

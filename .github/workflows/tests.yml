@@ -28,7 +28,14 @@ jobs:
       - name: Test
         run: |
           rm -f Package.resolved
-          swift test
+          set -o pipefail
+          swift test 2>&1 | tee test-output.txt
+      - name: Upload test log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-log-${{ matrix.swift }}
+          path: test-output.txt
 
   test-xcode:
     name: Swift ${{ matrix.swift }}
